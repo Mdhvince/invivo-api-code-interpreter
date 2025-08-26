@@ -1,0 +1,29 @@
+[project]
+name = "invivo-api-code-interpreter"
+version = "0.1.0"
+description = "FastAPI Code Interpreter API"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.112",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "httpx>=0.27",
+  "pytest>=8.2",
+  "plotly>=5.24",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "kaleido>=1.0.0",
+  "dash>=3.2.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
