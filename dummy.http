@@ -1,0 +1,10 @@
+### POST Plotly code that saves HTML to static and returns a link
+POST http://localhost:8000/execute
+Content-Type: application/json
+
+{
+  "code": "import plotly.graph_objects as go\nimport uuid\n\nfig = go.Figure(data=[go.Scatter(y=[1,2,3])])\nfilename = f\"chart_{uuid.uuid4().hex[:8]}.html\"\nfig.write_html(f\"{STATIC_DIR}/{filename}\")\nf\"/static/{filename}\"",
+  "timeout": 50.0
+}
+
+###

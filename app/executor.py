@@ -11,6 +11,8 @@ import traceback
 import builtins
 import os
 import base64
+import uuid
+from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
@@ -19,6 +21,7 @@ from typing import Any, Dict, Optional, Tuple
 SAFE_IMPORTS = {
     # Core safe libs
     "math",
+    "io",
     "statistics",
     "random",
     "datetime",
@@ -274,15 +277,22 @@ def _worker(code: str, q: mp.Queue) -> None:
     stdout = io.StringIO()
     stderr = io.StringIO()
 
-    # Prepare restricted globals
     safe_globals: Dict[str, Any] = {"__builtins__": SAFE_BUILTINS}
     safe_locals: Dict[str, Any] = {}
+    
+    static_dir = Path(__file__).parent / "static"
+    safe_globals["STATIC_DIR"] = str(static_dir)
 
     try:
         start = time.perf_counter()
         _validate_imports(code)
         # expose safe __import__
         SAFE_BUILTINS["__import__"] = _safe_import
+        
+        # Ensure static directory exists with absolute path
+        static_dir = Path(__file__).parent / "static"
+        static_dir.mkdir(exist_ok=True)
+        
         # Configure Matplotlib headless backend (Agg)
         try:
             os.environ.setdefault("MPLBACKEND", "Agg")

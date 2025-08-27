@@ -166,6 +166,21 @@ fig
 resp = httpx.post("http://localhost:8000/execute", json={"code": code})
 print(resp.json()["result_type"])  # "plotly_figure"
 
+### Static HTML output and exposed links (recommended)
+For interactive sharing, save your Plotly figure as an HTML file into the provided STATIC_DIR and return a relative static path. The API will convert any result string starting with "/static/" into a full absolute URL in the response.
+
+- STATIC_DIR points to the server's static folder (app/static) and is available in your code at runtime.
+
+Minimal example:
+
+curl -s -X POST http://localhost:8000/execute \
+  -H 'Content-Type: application/json' \
+  -d '{"code": "import plotly.graph_objects as go\nimport uuid\nfig = go.Figure(data=[go.Scatter(y=[1,2,3])])\nfilename = f\"chart_{uuid.uuid4().hex[:8]}.html\"\nfig.write_html(f\"{STATIC_DIR}/{filename}\")\nf\"/static/{filename}\""}' | jq '{ok, result, stdout, stderr}'
+
+Notes:
+- Ensure your code ends with fig.write_html(f"{STATIC_DIR}/{filename}") followed by a final expression returning f"/static/{filename}".
+- The service will respond with the absolute URL to the saved HTML, ready to be opened in a browser.
+
 ## Matplotlib and Seaborn support
 This API also supports Matplotlib and Seaborn outputs. When the last expression evaluates to a Matplotlib Figure, an Axes object, or a Seaborn grid/axes (objects exposing fig/figure, get_figure, or savefig), the service renders it to a PNG image using the headless Agg backend and returns:
 
