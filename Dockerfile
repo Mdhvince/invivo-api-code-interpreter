@@ -19,6 +19,8 @@ WORKDIR /app
 # Copy project
 COPY . .
 
+RUN mkdir -p app/static
+
 # Install project and dependencies with uv
 RUN uv pip install --system -e .
 
