@@ -5,7 +5,7 @@ services:
     image: invivo-api-code-interpreter:latest
     container_name: code-interpreter-api
     ports:
-      - "8000:8000"
+      - "8031:8000"
     environment:
       - UV_NO_PIN=1
     restart: unless-stopped
